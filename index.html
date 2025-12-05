@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Blog Generator</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --text: #1a1a1a;
+      --card-bg: #ffffff;
+      --border: #e0e0e0;
+      --accent: #2563eb;
+      --subtext: #555;
+      --btn-gradient: linear-gradient(90deg, #2563eb, #4f46e5);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --text: #f8fafc;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #3b82f6;
+      --subtext: #cbd5e1;
+      --btn-gradient: linear-gradient(90deg, #3b82f6, #6366f1);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.25s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      z-index: 10;
+    }
+
+    .nav-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .container {
+      margin: 100px auto 60px;
+      max-width: 1000px;
+      width: 90%;
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 40px 50px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--subtext);
+      margin-bottom: 25px;
+    }
+
+    .input-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+      font-size: 15px;
+      width: 250px;
+    }
+
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--subtext);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--btn-gradient);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    #loading {
+      text-align: center;
+      color: var(--accent);
+      font-weight: 600;
+      display: none;
+      margin-top: 20px;
+    }
+
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    #blogLoadingAnimation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+      backdrop-filter: blur(6px);
+      font-size: 18px;
+      color: #fff;
+      display: none;
+    }
+
+    .loader {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #2563eb;
+      border-radius: 50%;
+      width: 55px;
+      height: 55px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #outlineSection {
+      text-align: center;
+      margin: 20px 0;
+      display: none;
+    }
+
+    #outlineList input {
+      width: 80%;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    /* Floating Image Generator Button */
+    #imgGenBtn {
+      position: fixed;
+      bottom: 25px;
+      right: 30px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: var(--btn-gradient);
+      color: white;
+      border: none;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      z-index: 9999;
+    }
+
+    #imgGenBtn:hover {
+      transform: scale(1.08);
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        padding: 25px;
+      }
+      input, select, textarea {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <span class="nav-title">🚀 AI Content Generator</span>
+    <button id="themeToggle" class="theme-toggle" title="Toggle theme">🌙</button>
+  </nav>
+
+  <div class="container">
+    <h1>Generate Blogs or Newsletters</h1>
+    <p class="subtitle">Choose your type, upload PDFs, and generate in seconds!</p>
+
+    <div class="input-section">
+      <select id="contentTypeInput" onchange="toggleForm()">
+        <option value="blog" selected>📝 Blog</option>
+        <option value="newsletter">💌 Newsletter</option>
+      </select>
+      <input type="text" id="topicInput" placeholder="Enter Topic" />
+    </div>
+
+    <!-- 📝 BLOG INPUTS -->
+    <div id="blogInputs" class="input-section">
+      <input type="text" id="keywordInput" placeholder="Target Keyword" />
+      <select id="lengthInput">
+        <option value="shorter">Shorter</option>
+        <option value="short">Short</option>
+        <option value="medium" selected>Medium</option>
+        <option value="long">Long</option>
+        <option value="longer">Longer</option>
+      </select>
+
+      <select id="pov">
+        <option value="first_person_singular">1st Person (I / Me)</option>
+        <option value="first_person_plural">1st Person Plural (We / Us)</option>
+        <option value="second_person">2nd Person (You)</option>
+        <option value="third_person">3rd Person (He/She/They)</option>
+      </select>
+
+      <div class="pdf-upload">
+        <label for="pdfFile">📎 Upload PDF</label>
+        <input type="file" id="pdfFile" name="pdf" accept="application/pdf" />
+      </div>
+
+      <div class="input-group" style="margin-top:10px; width:100%;">
+        <label for="links" style="font-weight:500;color:var(--text);">🔗 External Links (Optional)</label>
+        <input type="text" id="links" name="links" placeholder="Enter URLs separated by commas"
+          style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;margin-top:5px;outline:none;background:var(--card-bg);color:var(--text);" />
+        <small style="color:var(--subtext);">Example: https://example.com, https://another-site.com</small>
+      </div>
+
+      <select id="toneInput">
+        <option value="excited">Excited</option>
+        <option value="professional" selected>Professional</option>
+        <option value="friendly">Friendly</option>
+      </select>
+
+      <select id="languageInput">
+        <option value="English" selected>English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Spanish">Spanish</option>
+      </select>
+
+      <select id="imageIntensity">
+        <option value="low">Low</option>
+        <option value="moderate" selected>Moderate</option>
+        <option value="high">High</option>
+      </select>
+
+      <div class="toggle-wrapper">
+        <input type="checkbox" id="youtubeToggle" />
+        <label for="youtubeToggle">🎥 Include YouTube Videos</label>
+      </div>
+    </div>
+
+    <!-- 💌 NEWSLETTER INPUTS -->
+    <div id="newsletterInputs" class="input-section" style="display:none;">
+      <select id="voiceStyle">
+        <option value="editorial" selected>✍️ Professional Editorial</option>
+        <option value="storytelling">❤️ Emotional Storytelling</option>
+        <option value="viral">⚡ Viral Hooky Creator Style</option>
+      </select>
+
+      <input type="file" id="pdfInput" accept=".pdf" />
+      <textarea id="linksInput" placeholder="Add reference links (comma separated)"></textarea>
+
+      <select id="toneInputNewsletter">
+        <option value="excited">Excited</option>
+        <option value="professional" selected>Professional</option>
+        <option value="friendly">Friendly</option>
+      </select>
+
+      <select id="languageInputNewsletter">
+        <option value="English" selected>English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Spanish">Spanish</option>
+      </select>
+    </div>
+
+    <div id="outlineSection">
+      <h3>🧩 Suggested Outline</h3>
+      <div id="outlineList"></div>
+      <button id="editOutlineBtn">✏️ Edit Outline</button>
+      <button id="confirmOutlineBtn">✅ Confirm & Generate Blog</button>
+    </div>
+
+    <div style="text-align:center;">
+      <button id="generateBtn">Generate</button>
+    </div>
+
+    <div id="loading">Generating... ⏳</div>
+  </div>
+
+  <div id="blogLoadingAnimation">
+    <div class="loader"></div>
+    <p>✨ Generating your AI blog... please wait ✍️</p>
+  </div>
+
+  <button id="imgGenBtn" title="AI Image Generator">🖼️</button>
+
+  <script>
+    // 🌓 Theme Toggle
+    const toggleBtn = document.getElementById("themeToggle");
+    const currentTheme = localStorage.getItem("theme") || "light";
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    toggleBtn.textContent = currentTheme === "dark" ? "💡" : "🌙";
+
+    toggleBtn.addEventListener("click", () => {
+      const theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "💡" : "🌙";
+    });
+
+    // Form toggle logic
+    function toggleForm() {
+      const type = document.getElementById("contentTypeInput").value;
+      const blogInputs = document.getElementById("blogInputs");
+      const newsletterInputs = document.getElementById("newsletterInputs");
+      const outlineSection = document.getElementById("outlineSection");
+      outlineSection.style.display = "none";
+
+      if (type === "newsletter") {
+        blogInputs.style.display = "none";
+        newsletterInputs.style.display = "flex";
+      } else {
+        blogInputs.style.display = "flex";
+        newsletterInputs.style.display = "none";
+      }
+    }
+
+    // Original Generation Logic
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const topic = document.getElementById("topicInput").value.trim();
+      if (!topic) return alert("Please enter a topic first!");
+      document.getElementById("loading").style.display = "block";
+
+      const contentType = document.getElementById("contentTypeInput").value;
+
+      if (contentType === "newsletter") {
+        const formData = new FormData();
+        formData.append("topic", topic);
+        formData.append("tone", document.getElementById("toneInputNewsletter").value);
+        formData.append("links", document.getElementById("linksInput").value);
+        formData.append("language", document.getElementById("languageInputNewsletter").value);
+        formData.append("content_type", "newsletter");
+
+        const pdfInput = document.getElementById("pdfInput");
+        if (pdfInput.files.length > 0) formData.append("pdf", pdfInput.files[0]);
+
+        const res = await fetch("http://127.0.0.1:5000/generate", { method: "POST", body: formData });
+        const data = await res.json();
+        localStorage.setItem("blogResult", JSON.stringify(data));
+        window.location.href = `/result?type=newsletter&topic=${encodeURIComponent(topic)}`;
+      } else {
+        try {
+          const formData = new FormData();
+          formData.append("topic", topic);
+          formData.append("tone", document.getElementById("toneInput").value);
+          formData.append("language", document.getElementById("languageInput").value);
+          formData.append("links", document.getElementById("links").value || "");
+          formData.append("length", document.getElementById("lengthInput").value);
+          formData.append("include_videos", document.getElementById("youtubeToggle").checked);
+
+          const pdfFile = document.getElementById("pdfFile");
+          if (pdfFile.files.length > 0) formData.append("pdf", pdfFile.files[0]);
+
+          const res = await fetch("http://127.0.0.1:5000/generate_outline", { method: "POST", body: formData });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          const outlineDiv = document.getElementById("outlineList");
+          outlineDiv.innerHTML = data.outline
+            .map((h, i) => `<input type='text' value='${h}' class='outline-edit' id='heading${i}'><br>`)
+            .join("");
+
+          document.getElementById("outlineSection").style.display = "block";
+          document.getElementById("loading").style.display = "none";
+
+          document.getElementById("confirmOutlineBtn").onclick = async () => {
+            const headings = Array.from(document.querySelectorAll(".outline-edit"))
+              .map(i => i.value)
+              .filter(Boolean);
+            formData.append("outline", JSON.stringify(headings));
+            formData.append("content_type", "blog");
+
+            document.getElementById("blogLoadingAnimation").style.display = "flex";
+
+            try {
+              const generateRes = await fetch("http://127.0.0.1:5000/generate", { method: "POST", body: formData });
+              const result = await generateRes.json();
+              localStorage.setItem("blogResult", JSON.stringify(result));
+              window.location.href = `/result?type=blog&topic=${encodeURIComponent(topic)}`;
+            } catch (err) {
+              alert("⚠️ Error: " + err.message);
+              document.getElementById("blogLoadingAnimation").style.display = "none";
+            }
+          };
+        } catch (err) {
+          alert("⚠️ Error: " + err.message);
+        }
+      }
+    });
+
+    // Floating Image Generator
+    document.getElementById("imgGenBtn").addEventListener("click", () => {
+      window.open("/imagegen", "_blank");
+    });
+  </script>
+</body>
+</html>
