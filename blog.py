@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 from groq import Groq  # 🦙 New: Groq client for Llama 3
 
 # ---------- API Setup ----------
-client = Groq(api_key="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")
+client = Groq(api_key=os.environ["GROQ_API_KEY"])
 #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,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
 class LlamaModel:
     def invoke(self, messages):
@@ -31,7 +31,7 @@ def clean_text(text, outline=None):
 # ---------- Research Agent ----------
 class ResearchAgent:
     def __init__(self):
-        self.api_key = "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"
+        self.api_key = os.environ["TAVILY_API_KEY"]
         self.search_api = "https://api.tavily.com/search"
 
     def web_search(self, query):
@@ -198,10 +198,10 @@ def generate_blog(topic, keyword, length, tone, language, pov,
 # ---------- Image Agent ----------
 class ImageAgent:
     def __init__(self):
-        self.PEXELS_KEY = os.getenv("PEXELS_API_KEY", "HCMtLWd0Zn97SQNTVyToD1WGui8X2xVxpY1ibCFSu06xgaDbrclc1DmW")
+        self.PEXELS_KEY = os.environ["PEXELS_API_KEY"]
         try:
             from groq import Groq
-            self.groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", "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"))
+            self.groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
         except Exception as e:
             print("[Groq Init Error]", e)
             self.groq_client = None
@@ -321,7 +321,7 @@ class AIAgent:
         self.chat_history = []
         self.max_memory = 7
         # 🔐 Your Pexels API key (replace with yours if needed)
-        self.PEXELS_KEY = "HCMtLWd0Zn97SQNTVyToD1WGui8X2xVxpY1ibCFSu06xgaDbrclc1DmW"
+        self.PEXELS_KEY = os.environ["PEXELS_API_KEY"]
         self.PEXELS_URL = "https://api.pexels.com/v1/search"
 
     def fetch_image_from_pexels(self, query):
